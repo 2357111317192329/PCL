@@ -886,8 +886,14 @@ LoginFinish:
         '初始请求
 Retry:
         McLaunchLog("开始微软登录步骤 1/6（原始登录）")
-        Dim PrepareJson As JObject = NetRequestByClientRetry("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode", HttpMethod.Post,
-            Content:=$"client_id={OAuthClientId}&tenant=/consumers&scope=XboxLive.signin%20offline_access",
+        Dim Request As String
+        If IsLegacyOAuthClientId Then
+            Request = $"client_id={OAuthClientId}&scope=XboxLive.signin%20offline_access&response_type=device_code"
+        Else
+            Request = $"client_id={OAuthClientId}&tenant=/consumers&scope=XboxLive.signin%20offline_access"
+        End If
+        Dim PrepareJson As JObject = NetRequestByClientRetry(MsOAuthDeviceCodeUrl(), HttpMethod.Post,
+            Content:=Request,
             ContentType:="application/x-www-form-urlencoded", RequireJson:=True).DeserializeJson()
         McLaunchLog("网页登录地址：" & PrepareJson("verification_uri").ToString)
 

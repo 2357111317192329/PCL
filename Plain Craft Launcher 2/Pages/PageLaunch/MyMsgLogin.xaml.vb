@@ -106,7 +106,7 @@ Public Class MyMsgLogin
         Do While Not MyConverter.IsExited
             Try
                 Dim Result = NetRequestByClient(
-                    "https://login.microsoftonline.com/consumers/oauth2/v2.0/token", HttpMethod.Post,
+                    MsOAuthTokenUrl(), HttpMethod.Post,
                     Content:=
                         "grant_type=urn:ietf:params:oauth:grant-type:device_code" & "&" &
                         "client_id=" & OAuthClientId & "&" &

@@ -7,9 +7,22 @@ Friend Module ModSecret
     '在开源版的注册表与常规版的注册表隔离，以防数据冲突
     Public Const RegFolder As String = "PCLDebug"
     '用于微软登录的 ClientId
-    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")
-    'CurseForge API Key
-    Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")
+    Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "0000000041484929")'舊版id會自動改用login.live.com
+    '旧版 ClientId（如 0000000041484929）不是 Entra 应用，只能走 login.live.com 的 OAuth 端点
+    Friend ReadOnly Property IsLegacyOAuthClientId As Boolean
+        Get
+            Dim Temp As Guid
+            Return Not Guid.TryParse(OAuthClientId, Temp)
+        End Get
+    End Property
+    Friend Function MsOAuthDeviceCodeUrl() As String
+        Return If(IsLegacyOAuthClientId, "https://login.live.com/oauth20_connect.srf", "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode")
+    End Function
+    Friend Function MsOAuthTokenUrl() As String
+        Return If(IsLegacyOAuthClientId, "https://login.live.com/oauth20_token.srf", "https://login.microsoftonline.com/consumers/oauth2/v2.0/token")
+    End Function
+    'CurseForge API Key（默认来自正式版内置的加密 Key，可用环境变量覆盖）
+    Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "$2a$10$7WWV1WELcwX8Xp7d68MHs.5grTyZVa6SynyeSyMh1rsE89nIa09zO")
     '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
     Public Const ClsBaseUrl As String = ""
 
